@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibroHumaniza - Análise Qualitativa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #5A5BD6 0%, #7B4FD3 100%);
+            color: white;
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .sidebar-logo {
+            padding: 0 30px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-logo p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .menu-item {
+            padding: 14px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left-color: white;
+            color: white;
+            font-weight: 600;
+        }
+
+        .menu-item svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 20px 30px;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #1a1a1a;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a1a1a;
+        }
+
+        .user-badge {
+            font-size: 11px;
+            background: linear-gradient(135deg, #5A5BD6 0%, #7B4FD3 100%);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5A5BD6 0%, #7B4FD3 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* FILTERS */
+        .filters-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            background: white;
+            min-width: 180px;
+        }
+
+        /* SUMMARY CARDS */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #5A5BD6;
+        }
+
+        .summary-card.positive {
+            border-left-color: #22C55E;
+        }
+
+        .summary-card.negative {
+            border-left-color: #EF4444;
+        }
+
+        .summary-card.neutral {
+            border-left-color: #F59E0B;
+        }
+
+        .summary-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .summary-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .summary-description {
+            font-size: 13px;
+            color: #999;
+        }
+
+        /* SENTIMENT ANALYSIS */
+        .sentiment-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sentiment-bars {
+            display: grid;
+            gap: 15px;
+        }
+
+        .sentiment-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sentiment-label {
+            min-width: 100px;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sentiment-bar {
+            flex: 1;
+            height: 32px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sentiment-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            transition: width 0.5s;
+        }
+
+        .sentiment-fill.positive {
+            background: linear-gradient(90deg, #22C55E, #16A34A);
+        }
+
+        .sentiment-fill.neutral {
+            background: linear-gradient(90deg, #F59E0B, #D97706);
+        }
+
+        .sentiment-fill.negative {
+            background: linear-gradient(90deg, #EF4444, #DC2626);
+        }
+
+        /* THEMES */
+        .themes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .theme-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .theme-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .theme-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .theme-count {
+            background: #f0f0f0;
+            color: #666;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .theme-keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .keyword {
+            background: #f8f9ff;
+            color: #5A5BD6;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid #e0e7ff;
+        }
+
+        .theme-sentiment {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* COMMENTS */
+        .comments-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .comment-item {
+            padding: 20px;
+            border-left: 4px solid #e0e0e0;
+            background: #fafafa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .comment-item.positive {
+            border-left-color: #22C55E;
+            background: #f0fdf4;
+        }
+
+        .comment-item.negative {
+            border-left-color: #EF4444;
+            background: #fef2f2;
+        }
+
+        .comment-item.neutral {
+            border-left-color: #F59E0B;
+            background: #fffbeb;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .comment-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .comment-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .comment-badge.positive {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .comment-badge.negative {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .comment-badge.neutral {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .comment-text {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .comment-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        /* RECOMMENDATIONS */
+        .recommendations-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .recommendation-item {
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .recommendation-item.high {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .recommendation-item.medium {
+            background: #fffbeb;
+            border: 1px solid #fed7aa;
+        }
+
+        .recommendation-item.low {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+        .recommendation-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .recommendation-item.high .recommendation-icon {
+            background: #EF4444;
+            color: white;
+        }
+
+        .recommendation-item.medium .recommendation-icon {
+            background: #F59E0B;
+            color: white;
+        }
+
+        .recommendation-item.low .recommendation-icon {
+            background: #22C55E;
+            color: white;
+        }
+
+        .recommendation-content {
+            flex: 1;
+        }
+
+        .recommendation-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .recommendation-description {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .recommendation-actions {
+            display: flex;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .action-label {
+            color: #999;
+            font-weight: 600;
+        }
+
+        .action-value {
+            color: #5A5BD6;
+            font-weight: 600;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-280px);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .themes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-select {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <h1>VibroHumaniza</h1>
+                <p>Inteligência em Segurança</p>
+            </div>
+            
+            <nav>
+                <a href="dashboard.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                    </svg>
+                    <span>Visão Geral</span>
+                </a>
+                
+                <a href="empresas.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+                    </svg>
+                    <span>Empresas</span>
+                </a>
+                
+                <a href="pesquisas.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                    </svg>
+                    <span>Pesquisas</span>
+                </a>
+                
+                <a href="resultados.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                    </svg>
+                    <span>Resultados</span>
+                </a>
+                
+                <a href="analise-qualitativa.html" class="menu-item active">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    </svg>
+                    <span>Análise Qualitativa</span>
+                </a>
+                
+                <a href="comparativo-anual.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+                    </svg>
+                    <span>Comparativo Anual</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <a href="#" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    </svg>
+                    <span>Configurações</span>
+                </a>
+                
+                <a href="login.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                    </svg>
+                    <span>Sair</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="header">
+                <h1>Análise Qualitativa</h1>
+                <div class="header-actions">
+                    <div class="user-info">
+                        <div class="user-details">
+                            <div class="user-name">Diego Silva</div>
+                            <span class="user-badge">Admin</span>
+                        </div>
+                        <div class="user-avatar">DS</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- FILTERS -->
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label>Empresa</label>
+                    <select class="filter-select">
+                        <option selected>Klabin</option>
+                        <option>Empresa A</option>
+                        <option>Empresa B</option>
+                        <option>Empresa C</option>
+                        <option>Empresa X</option>
+                        <option>Empresa Y</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Pesquisa</label>
+                    <select class="filter-select">
+                        <option>Índice VibroHumaniza 2026</option>
+                        <option>Risco Psicossocial Q1</option>
+                        <option>Clima Organizacional 2025</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Departamento</label>
+                    <select class="filter-select">
+                        <option value="">Todos</option>
+                        <option>Produção</option>
+                        <option>Administração</option>
+                        <option>Manutenção</option>
+                        <option>Logística</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- SUMMARY -->
+            <div class="summary-grid">
+                <div class="summary-card positive">
+                    <div class="summary-title">Comentários Positivos</div>
+                    <div class="summary-value">1.847</div>
+                    <div class="summary-description">64.9% do total de respostas abertas</div>
+                </div>
+                
+                <div class="summary-card neutral">
+                    <div class="summary-title">Comentários Neutros</div>
+                    <div class="summary-value">687</div>
+                    <div class="summary-description">24.1% do total de respostas abertas</div>
+                </div>
+                
+                <div class="summary-card negative">
+                    <div class="summary-title">Comentários Negativos</div>
+                    <div class="summary-value">313</div>
+                    <div class="summary-description">11.0% do total de respostas abertas</div>
+                </div>
+            </div>
+
+            <!-- SENTIMENT ANALYSIS -->
+            <div class="sentiment-section">
+                <h2 class="section-title">
+                    📊 Análise de Sentimento por Dimensão
+                </h2>
+                <div class="sentiment-bars">
+                    <div class="sentiment-item">
+                        <div class="sentiment-label">
+                            🟢 Segurança Física
+                        </div>
+                        <div class="sentiment-bar">
+                            <div class="sentiment-fill positive" style="width: 78%">78% Positivo</div>
+                        </div>
+                    </div>
+                    <div class="sentiment-item">
+                        <div class="sentiment-label">
+                            🟢 Ergonomia
+                        </div>
+                        <div class="sentiment-bar">
+                            <div class="sentiment-fill positive" style="width: 72%">72% Positivo</div>
+                        </div>
+                    </div>
+                    <div class="sentiment-item">
+                        <div class="sentiment-label">
+                            🟡 Saúde Mental
+                        </div>
+                        <div class="sentiment-bar">
+                            <div class="sentiment-fill neutral" style="width: 58%">58% Neutro</div>
+                        </div>
+                    </div>
+                    <div class="sentiment-item">
+                        <div class="sentiment-label">
+                            🟢 Clima Org.
+                        </div>
+                        <div class="sentiment-bar">
+                            <div class="sentiment-fill positive" style="width: 81%">81% Positivo</div>
+                        </div>
+                    </div>
+                    <div class="sentiment-item">
+                        <div class="sentiment-label">
+                            🔴 Liderança
+                        </div>
+                        <div class="sentiment-bar">
+                            <div class="sentiment-fill negative" style="width: 45%">45% Negativo</div>
+                        </div>
+                    </div>
+                    <div class="sentiment-item">
+                        <div class="sentiment-label">
+                            🟡 Comunicação
+                        </div>
+                        <div class="sentiment-bar">
+                            <div class="sentiment-fill neutral" style="width: 62%">62% Neutro</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- THEMES -->
+            <div class="sentiment-section">
+                <h2 class="section-title">
+                    🏷️ Principais Temas Identificados
+                </h2>
+                <div class="themes-grid">
+                    <div class="theme-card">
+                        <div class="theme-header">
+                            <div class="theme-name">Carga de Trabalho</div>
+                            <div class="theme-count">287 menções</div>
+                        </div>
+                        <div class="theme-keywords">
+                            <span class="keyword">sobrecarga</span>
+                            <span class="keyword">horas extras</span>
+                            <span class="keyword">pressão</span>
+                            <span class="keyword">prazos apertados</span>
+                        </div>
+                        <div class="theme-sentiment">
+                            <strong>Sentimento predominante:</strong> Negativo (68%)
+                        </div>
+                    </div>
+
+                    <div class="theme-card">
+                        <div class="theme-header">
+                            <div class="theme-name">Relação com Liderança</div>
+                            <div class="theme-count">245 menções</div>
+                        </div>
+                        <div class="theme-keywords">
+                            <span class="keyword">feedback</span>
+                            <span class="keyword">falta de apoio</span>
+                            <span class="keyword">comunicação</span>
+                            <span class="keyword">gestores</span>
+                        </div>
+                        <div class="theme-sentiment">
+                            <strong>Sentimento predominante:</strong> Negativo (72%)
+                        </div>
+                    </div>
+
+                    <div class="theme-card">
+                        <div class="theme-header">
+                            <div class="theme-name">Benefícios e Reconhecimento</div>
+                            <div class="theme-count">198 menções</div>
+                        </div>
+                        <div class="theme-keywords">
+                            <span class="keyword">salário</span>
+                            <span class="keyword">plano de carreira</span>
+                            <span class="keyword">reconhecimento</span>
+                            <span class="keyword">bonificação</span>
+                        </div>
+                        <div class="theme-sentiment">
+                            <strong>Sentimento predominante:</strong> Neutro (55%)
+                        </div>
+                    </div>
+
+                    <div class="theme-card">
+                        <div class="theme-header">
+                            <div class="theme-name">Ambiente de Trabalho</div>
+                            <div class="theme-count">324 menções</div>
+                        </div>
+                        <div class="theme-keywords">
+                            <span class="keyword">conforto</span>
+                            <span class="keyword">temperatura</span>
+                            <span class="keyword">iluminação</span>
+                            <span class="keyword">limpeza</span>
+                        </div>
+                        <div class="theme-sentiment">
+                            <strong>Sentimento predominante:</strong> Positivo (78%)
+                        </div>
+                    </div>
+
+                    <div class="theme-card">
+                        <div class="theme-header">
+                            <div class="theme-name">Trabalho em Equipe</div>
+                            <div class="theme-count">412 menções</div>
+                        </div>
+                        <div class="theme-keywords">
+                            <span class="keyword">cooperação</span>
+                            <span class="keyword">colegas</span>
+                            <span class="keyword">time</span>
+                            <span class="keyword">ajuda mútua</span>
+                        </div>
+                        <div class="theme-sentiment">
+                            <strong>Sentimento predominante:</strong> Positivo (85%)
+                        </div>
+                    </div>
+
+                    <div class="theme-card">
+                        <div class="theme-header">
+                            <div class="theme-name">Equipamentos e Ferramentas</div>
+                            <div class="theme-count">156 menções</div>
+                        </div>
+                        <div class="theme-keywords">
+                            <span class="keyword">manutenção</span>
+                            <span class="keyword">EPIs</span>
+                            <span class="keyword">máquinas</span>
+                            <span class="keyword">tecnologia</span>
+                        </div>
+                        <div class="theme-sentiment">
+                            <strong>Sentimento predominante:</strong> Neutro (61%)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMMENTS -->
+            <div class="comments-section">
+                <h2 class="section-title">
+                    💬 Comentários Destacados
+                </h2>
+                
+                <div class="comment-item positive">
+                    <div class="comment-header">
+                        <div class="comment-meta">
+                            <span>📍 Produção</span>
+                            <span>⏱️ 15/02/2026</span>
+                        </div>
+                        <span class="comment-badge positive">Positivo</span>
+                    </div>
+                    <div class="comment-text">
+                        "A equipe de segurança está sempre presente e preocupada com nosso bem-estar. As melhorias na iluminação e ventilação da fábrica foram excelentes. Sinto que a empresa se importa conosco."
+                    </div>
+                    <div class="comment-tags">
+                        <span class="tag">#SegurançaFísica</span>
+                        <span class="tag">#AmbienteDeTrabalho</span>
+                        <span class="tag">#Reconhecimento</span>
+                    </div>
+                </div>
+
+                <div class="comment-item negative">
+                    <div class="comment-header">
+                        <div class="comment-meta">
+                            <span>📍 Manutenção</span>
+                            <span>⏱️ 18/02/2026</span>
+                        </div>
+                        <span class="comment-badge negative">Negativo</span>
+                    </div>
+                    <div class="comment-text">
+                        "A pressão por resultados está insustentável. Muitas horas extras obrigatórias e pouco tempo com a família. A gestão não escuta quando pedimos ajuda. Estou esgotado mental e fisicamente."
+                    </div>
+                    <div class="comment-tags">
+                        <span class="tag">#CargaDeTrabalho</span>
+                        <span class="tag">#SaúdeMental</span>
+                        <span class="tag">#Liderança</span>
+                    </div>
+                </div>
+
+                <div class="comment-item neutral">
+                    <div class="comment-header">
+                        <div class="comment-meta">
+                            <span>📍 Logística</span>
+                            <span>⏱️ 12/02/2026</span>
+                        </div>
+                        <span class="comment-badge neutral">Neutro</span>
+                    </div>
+                    <div class="comment-text">
+                        "Os equipamentos são bons, mas poderiam ter manutenção mais frequente. O plano de carreira existe no papel mas na prática é difícil de alcançar. Tem pontos positivos e negativos."
+                    </div>
+                    <div class="comment-tags">
+                        <span class="tag">#Equipamentos</span>
+                        <span class="tag">#PlanoDeCarreira</span>
+                    </div>
+                </div>
+
+                <div class="comment-item positive">
+                    <div class="comment-header">
+                        <div class="comment-meta">
+                            <span>📍 Administração</span>
+                            <span>⏱️ 20/02/2026</span>
+                        </div>
+                        <span class="comment-badge positive">Positivo</span>
+                    </div>
+                    <div class="comment-text">
+                        "Meu time é incrível! Trabalhamos muito bem juntos, sempre nos apoiando. A comunicação interna melhorou muito depois dos canais digitais. Me sinto valorizado aqui."
+                    </div>
+                    <div class="comment-tags">
+                        <span class="tag">#TrabalhoEmEquipe</span>
+                        <span class="tag">#Comunicação</span>
+                        <span class="tag">#ClimaOrganizacional</span>
+                    </div>
+                </div>
+
+                <div class="comment-item negative">
+                    <div class="comment-header">
+                        <div class="comment-meta">
+                            <span>📍 Segurança</span>
+                            <span>⏱️ 10/02/2026</span>
+                        </div>
+                        <span class="comment-badge negative">Negativo</span>
+                    </div>
+                    <div class="comment-text">
+                        "Falta treinamento adequado para as novas funções. Meu supervisor nunca dá feedback construtivo, apenas cobra resultados. Não me sinto preparado para exercer minhas atividades com segurança."
+                    </div>
+                    <div class="comment-tags">
+                        <span class="tag">#Treinamento</span>
+                        <span class="tag">#Liderança</span>
+                        <span class="tag">#Feedback</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RECOMMENDATIONS -->
+            <div class="recommendations-section">
+                <h2 class="section-title">
+                    💡 Recomendações e Plano de Ação
+                </h2>
+
+                <div class="recommendation-item high">
+                    <div class="recommendation-icon">!</div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Capacitação de Liderança - URGENTE</div>
+                        <div class="recommendation-description">
+                            45% dos comentários negativos mencionam problemas com gestores. Implementar programa de desenvolvimento de lideranças focado em comunicação, feedback e gestão humanizada.
+                        </div>
+                        <div class="recommendation-actions">
+                            <span class="action-label">Prioridade:</span>
+                            <span class="action-value">ALTA</span>
+                            <span class="action-label" style="margin-left: 20px;">Prazo:</span>
+                            <span class="action-value">30 dias</span>
+                            <span class="action-label" style="margin-left: 20px;">Departamento:</span>
+                            <span class="action-value">RH + Manutenção</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recommendation-item high">
+                    <div class="recommendation-icon">!</div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Revisão da Carga de Trabalho</div>
+                        <div class="recommendation-description">
+                            287 menções sobre sobrecarga, especialmente em Manutenção e Produção. Analisar dimensionamento de equipes e redistribuir tarefas. Controlar horas extras.
+                        </div>
+                        <div class="recommendation-actions">
+                            <span class="action-label">Prioridade:</span>
+                            <span class="action-value">ALTA</span>
+                            <span class="action-label" style="margin-left: 20px;">Prazo:</span>
+                            <span class="action-value">45 dias</span>
+                            <span class="action-label" style="margin-left: 20px;">Departamento:</span>
+                            <span class="action-value">Produção + Manutenção</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recommendation-item medium">
+                    <div class="recommendation-icon">⚠</div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Programa de Reconhecimento</div>
+                        <div class="recommendation-description">
+                            198 menções sobre falta de reconhecimento e plano de carreira. Criar programa estruturado de reconhecimento e tornar critérios de promoção mais transparentes.
+                        </div>
+                        <div class="recommendation-actions">
+                            <span class="action-label">Prioridade:</span>
+                            <span class="action-value">MÉDIA</span>
+                            <span class="action-label" style="margin-left: 20px;">Prazo:</span>
+                            <span class="action-value">60 dias</span>
+                            <span class="action-label" style="margin-left: 20px;">Departamento:</span>
+                            <span class="action-value">RH + Todos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recommendation-item low">
+                    <div class="recommendation-icon">✓</div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Manter Investimentos em Estrutura Física</div>
+                        <div class="recommendation-description">
+                            324 comentários positivos sobre ambiente de trabalho. Continuar investindo em melhorias de iluminação, ventilação e conforto. Este é um diferencial reconhecido.
+                        </div>
+                        <div class="recommendation-actions">
+                            <span class="action-label">Prioridade:</span>
+                            <span class="action-value">BAIXA (Manutenção)</span>
+                            <span class="action-label" style="margin-left: 20px;">Prazo:</span>
+                            <span class="action-value">Contínuo</span>
+                            <span class="action-label" style="margin-left: 20px;">Departamento:</span>
+                            <span class="action-value">Facilities</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recommendation-item low">
+                    <div class="recommendation-icon">✓</div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Fortalecer Cultura de Colaboração</div>
+                        <div class="recommendation-description">
+                            412 menções positivas sobre trabalho em equipe (85% positivo). Promover eventos de integração e compartilhar boas práticas entre times.
+                        </div>
+                        <div class="recommendation-actions">
+                            <span class="action-label">Prioridade:</span>
+                            <span class="action-value">BAIXA (Reforço)</span>
+                            <span class="action-label" style="margin-left: 20px;">Prazo:</span>
+                            <span class="action-value">90 dias</span>
+                            <span class="action-label" style="margin-left: 20px;">Departamento:</span>
+                            <span class="action-value">RH + Comunicação</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

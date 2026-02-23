@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesquisa VibroHumaniza - Klabin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .survey-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .survey-header {
+            background: linear-gradient(135deg, #5A5BD6 0%, #7B4FD3 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .survey-logo {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .survey-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .survey-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .survey-info {
+            font-size: 14px;
+            opacity: 0.85;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .survey-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* PROGRESS */
+        .progress-container {
+            padding: 25px 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e5e5;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #5A5BD6, #7B4FD3);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* CONTENT */
+        .survey-content {
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .question-group {
+            margin-bottom: 35px;
+        }
+
+        .question-number {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #5A5BD6 0%, #7B4FD3 100%);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+
+        .question-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .question-required {
+            color: #EF4444;
+            margin-left: 4px;
+        }
+
+        /* RADIO/CHECKBOX OPTIONS */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 18px;
+            border: 2px solid #e5e5e5;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-item:hover {
+            border-color: #5A5BD6;
+            background: #f8f9ff;
+        }
+
+        .option-item input[type="radio"],
+        .option-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: #5A5BD6;
+        }
+
+        .option-item label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .option-item.selected {
+            border-color: #5A5BD6;
+            background: #f8f9ff;
+        }
+
+        /* TEXTAREA */
+        .textarea-field {
+            width: 100%;
+            min-height: 120px;
+            padding: 14px 18px;
+            border: 2px solid #e5e5e5;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .textarea-field:focus {
+            border-color: #5A5BD6;
+            box-shadow: 0 0 0 3px rgba(90, 91, 214, 0.1);
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* SCALE RATING */
+        .scale-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .scale-label {
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .scale-options {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .scale-option {
+            position: relative;
+        }
+
+        .scale-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .scale-option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            border: 2px solid #e5e5e5;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            color: #666;
+            transition: all 0.2s;
+        }
+
+        .scale-option input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, #5A5BD6 0%, #7B4FD3 100%);
+            border-color: #5A5BD6;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .scale-option label:hover {
+            border-color: #5A5BD6;
+        }
+
+        /* NAVIGATION BUTTONS */
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #666;
+            border: 2px solid #e5e5e5;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+            border-color: #5A5BD6;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #5A5BD6 0%, #7B4FD3 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(90, 91, 214, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* SUCCESS MESSAGE */
+        .success-container {
+            text-align: center;
+            padding: 60px 40px;
+            display: none;
+        }
+
+        .success-container.show {
+            display: block;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-size: 40px;
+        }
+
+        .success-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .success-message {
+            font-size: 16px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .survey-header {
+                padding: 30px 20px;
+            }
+
+            .survey-content {
+                padding: 30px 20px;
+            }
+
+            .progress-container {
+                padding: 20px;
+            }
+
+            .scale-container {
+                flex-direction: column;
+            }
+
+            .scale-label {
+                min-width: 100%;
+            }
+
+            .navigation-buttons {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="survey-container">
+        <!-- HEADER -->
+        <div class="survey-header">
+            <div class="survey-logo">VibroHumaniza</div>
+            <div class="survey-subtitle">Plataforma de Inteligência Preventiva</div>
+            <div class="survey-title">Pesquisa Anual 2025 - Klabin</div>
+            <div class="survey-info">
+                <div class="survey-info-item">
+                    <span>📋</span>
+                    <span>25 questões</span>
+                </div>
+                <div class="survey-info-item">
+                    <span>⏱️</span>
+                    <span>~15 minutos</span>
+                </div>
+                <div class="survey-info-item">
+                    <span>🔒</span>
+                    <span>Confidencial</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="progress-container">
+            <div class="progress-info">
+                <span><strong>Progresso:</strong> Seção 1 de 5</span>
+                <span id="progressText">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="survey-content" id="surveyContent">
+            <div class="section-title">
+                🛡️ Seção 1: Segurança e Ambiente de Trabalho
+            </div>
+            <div class="section-description">
+                Esta seção avalia a sua percepção sobre as condições de segurança no ambiente de trabalho. Suas respostas são confidenciais e ajudarão a melhorar as condições para todos.
+            </div>
+
+            <!-- Pergunta 1 -->
+            <div class="question-group">
+                <div class="question-text">
+                    <span class="question-number">1</span>
+                    Você se sente seguro no seu ambiente de trabalho?
+                    <span class="question-required">*</span>
+                </div>
+                <div class="options-container">
+                    <div class="option-item" onclick="selectOption(this)">
+                        <input type="radio" name="q1" value="5" id="q1-5">
+                        <label for="q1-5">Concordo totalmente</label>
+                    </div>
+                    <div class="option-item" onclick="selectOption(this)">
+                        <input type="radio" name="q1" value="4" id="q1-4">
+                        <label for="q1-4">Concordo parcialmente</label>
+                    </div>
+                    <div class="option-item" onclick="selectOption(this)">
+                        <input type="radio" name="q1" value="3" id="q1-3">
+                        <label for="q1-3">Neutro</label>
+                    </div>
+                    <div class="option-item" onclick="selectOption(this)">
+                        <input type="radio" name="q1" value="2" id="q1-2">
+                        <label for="q1-2">Discordo parcialmente</label>
+                    </div>
+                    <div class="option-item" onclick="selectOption(this)">
+                        <input type="radio" name="q1" value="1" id="q1-1">
+                        <label for="q1-1">Discordo totalmente</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 2 -->
+            <div class="question-group">
+                <div class="question-text">
+                    <span class="question-number">2</span>
+                    Os equipamentos de proteção individual (EPIs) são adequados e estão sempre disponíveis?
+                    <span class="question-required">*</span>
+                </div>
+                <div class="options-container">
+                    <div class="option-item" onclick="selectOption(this)">
+                        <input type="radio" name="q2" value="sim" id="q2-sim">
+                        <label for="q2-sim">Sim, sempre</label>
+                    </div>
+                    <div class="option-item" onclick="selectOption(this)">
+                        <input type="radio" name="q2" value="parcial" id="q2-parcial">
+                        <label for="q2-parcial">Às vezes</label>
+                    </div>
+                    <div class="option-item" onclick="selectOption(this)">
+                        <input type="radio" name="q2" value="nao" id="q2-nao">
+                        <label for="q2-nao">Não, raramente estão disponíveis</label>
+                    </div>
+                    <div class="option-item" onclick="selectOption(this)">
+                        <input type="radio" name="q2" value="na" id="q2-na">
+                        <label for="q2-na">Não se aplica à minha função</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 3 -->
+            <div class="question-group">
+                <div class="question-text">
+                    <span class="question-number">3</span>
+                    Em uma escala de 0 a 10, como você avalia o risco de acidentes na sua área?
+                    <span class="question-required">*</span>
+                </div>
+                <div class="scale-container">
+                    <div class="scale-label">Muito baixo (0)</div>
+                    <div class="scale-options">
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="0" id="q3-0">
+                            <label for="q3-0">0</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="1" id="q3-1">
+                            <label for="q3-1">1</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="2" id="q3-2">
+                            <label for="q3-2">2</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="3" id="q3-3">
+                            <label for="q3-3">3</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="4" id="q3-4">
+                            <label for="q3-4">4</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="5" id="q3-5">
+                            <label for="q3-5">5</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="6" id="q3-6">
+                            <label for="q3-6">6</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="7" id="q3-7">
+                            <label for="q3-7">7</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="8" id="q3-8">
+                            <label for="q3-8">8</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="9" id="q3-9">
+                            <label for="q3-9">9</label>
+                        </div>
+                        <div class="scale-option">
+                            <input type="radio" name="q3" value="10" id="q3-10">
+                            <label for="q3-10">10</label>
+                        </div>
+                    </div>
+                    <div class="scale-label">Muito alto (10)</div>
+                </div>
+            </div>
+
+            <!-- Pergunta 4 -->
+            <div class="question-group">
+                <div class="question-text">
+                    <span class="question-number">4</span>
+                    Quais fatores você considera riscos no seu ambiente de trabalho? (Selecione todas que se aplicam)
+                </div>
+                <div class="options-container">
+                    <div class="option-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" name="q4" value="ruido" id="q4-ruido">
+                        <label for="q4-ruido">Ruído excessivo</label>
+                    </div>
+                    <div class="option-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" name="q4" value="temperatura" id="q4-temperatura">
+                        <label for="q4-temperatura">Temperatura inadequada</label>
+                    </div>
+                    <div class="option-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" name="q4" value="iluminacao" id="q4-iluminacao">
+                        <label for="q4-iluminacao">Iluminação insuficiente</label>
+                    </div>
+                    <div class="option-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" name="q4" value="postura" id="q4-postura">
+                        <label for="q4-postura">Problemas ergonômicos/postura</label>
+                    </div>
+                    <div class="option-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" name="q4" value="equipamentos" id="q4-equipamentos">
+                        <label for="q4-equipamentos">Equipamentos em mau estado</label>
+                    </div>
+                    <div class="option-item" onclick="toggleCheckbox(this)">
+                        <input type="checkbox" name="q4" value="nenhum" id="q4-nenhum">
+                        <label for="q4-nenhum">Nenhum fator de risco identificado</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 5 -->
+            <div class="question-group">
+                <div class="question-text">
+                    <span class="question-number">5</span>
+                    Se você pudesse sugerir uma melhoria para aumentar a segurança no trabalho, qual seria?
+                </div>
+                <textarea class="textarea-field" name="q5" placeholder="Escreva sua sugestão aqui..." maxlength="500" oninput="updateCharCount(this, 'charCount1')"></textarea>
+                <div class="char-counter" id="charCount1">0/500 caracteres</div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation-buttons">
+                <button class="btn btn-secondary" onclick="previousSection()">
+                    ← Voltar
+                </button>
+                <button class="btn btn-primary" onclick="nextSection()">
+                    Próxima Seção →
+                </button>
+            </div>
+        </div>
+
+        <!-- SUCCESS MESSAGE -->
+        <div class="success-container" id="successMessage">
+            <div class="success-icon">✓</div>
+            <div class="success-title">Pesquisa enviada com sucesso!</div>
+            <div class="success-message">
+                Muito obrigado por participar da Pesquisa VibroHumaniza 2025.<br>
+                Suas respostas são fundamentais para criar um ambiente de trabalho mais seguro e saudável para todos.<br><br>
+                <strong>Sua resposta foi registrada em:</strong> 23/02/2025 às 14:35
+            </div>
+            <button class="btn btn-primary" onclick="window.close()">
+                Fechar
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentSection = 1;
+        const totalSections = 5;
+
+        function selectOption(element) {
+            // Remove selected class from siblings
+            const siblings = element.parentElement.querySelectorAll('.option-item');
+            siblings.forEach(sib => sib.classList.remove('selected'));
+            
+            // Add selected class
+            element.classList.add('selected');
+            
+            // Check the radio
+            const radio = element.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+            
+            updateProgress();
+        }
+
+        function toggleCheckbox(element) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            element.classList.toggle('selected');
+            updateProgress();
+        }
+
+        function updateCharCount(textarea, counterId) {
+            const counter = document.getElementById(counterId);
+            const length = textarea.value.length;
+            const max = textarea.getAttribute('maxlength');
+            counter.textContent = `${length}/${max} caracteres`;
+        }
+
+        function updateProgress() {
+            const progress = (currentSection / totalSections) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = Math.round(progress) + '%';
+        }
+
+        function nextSection() {
+            if (currentSection < totalSections) {
+                currentSection++;
+                updateProgress();
+                // Aqui você carregaria a próxima seção
+                alert('Carregando Seção ' + currentSection + ' (Demo)');
+            } else {
+                // Submit
+                submitSurvey();
+            }
+        }
+
+        function previousSection() {
+            if (currentSection > 1) {
+                currentSection--;
+                updateProgress();
+                alert('Voltando para Seção ' + currentSection + ' (Demo)');
+            }
+        }
+
+        function submitSurvey() {
+            document.getElementById('surveyContent').style.display = 'none';
+            document.getElementById('successMessage').classList.add('show');
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('progressText').textContent = '100%';
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

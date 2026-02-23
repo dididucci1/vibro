@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VibroHumaniza - Resultados</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f7;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #5A5BD6 0%, #7B4FD3 100%);
+            color: white;
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .sidebar-logo {
+            padding: 0 30px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .sidebar-logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-logo p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .menu-item {
+            padding: 14px 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: rgba(255, 255, 255, 0.15);
+            border-left-color: white;
+            color: white;
+            font-weight: 600;
+        }
+
+        .menu-item svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 20px 30px;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            color: #1a1a1a;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a1a1a;
+        }
+
+        .user-badge {
+            font-size: 11px;
+            background: linear-gradient(135deg, #5A5BD6 0%, #7B4FD3 100%);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #5A5BD6 0%, #7B4FD3 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* FILTERS */
+        .filters-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+            background: white;
+            min-width: 180px;
+        }
+
+        .btn-export {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #5A5BD6;
+            color: #5A5BD6;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .btn-export:hover {
+            background: #f8f9ff;
+        }
+
+        /* STATS CARDS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #5A5BD6 0%, #7B4FD3 100%);
+        }
+
+        .stat-card.success::before {
+            background: linear-gradient(90deg, #22C55E 0%, #16A34A 100%);
+        }
+
+        .stat-card.warning::before {
+            background: linear-gradient(90deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        .stat-card.danger::before {
+            background: linear-gradient(90deg, #EF4444 0%, #DC2626 100%);
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .stat-trend {
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stat-trend.up {
+            color: #22C55E;
+        }
+
+        .stat-trend.down {
+            color: #EF4444;
+        }
+
+        /* CHARTS */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .chart-subtitle {
+            font-size: 13px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* TABLE */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .table-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #fafafa;
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e5e5e5;
+        }
+
+        td {
+            padding: 18px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge.ideal {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .badge.satisfatorio {
+            background: #DBEAFE;
+            color: #1E40AF;
+        }
+
+        .badge.atencao {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .badge.critico {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        .progress-bar-container {
+            width: 120px;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .progress-bar.ideal {
+            background: #22C55E;
+        }
+
+        .progress-bar.satisfatorio {
+            background: #3B82F6;
+        }
+
+        .progress-bar.atencao {
+            background: #F59E0B;
+        }
+
+        .progress-bar.critico {
+            background: #EF4444;
+        }
+
+        .btn-view {
+            padding: 6px 16px;
+            background: white;
+            border: 1px solid #5A5BD6;
+            color: #5A5BD6;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-view:hover {
+            background: #5A5BD6;
+            color: white;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-280px);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-select {
+                min-width: 100%;
+            }
+
+            .btn-export {
+                margin-left: 0;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <h1>VibroHumaniza</h1>
+                <p>Inteligência em Segurança</p>
+            </div>
+            
+            <nav>
+                <a href="dashboard.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                    </svg>
+                    <span>Visão Geral</span>
+                </a>
+                
+                <a href="empresas.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/>
+                    </svg>
+                    <span>Empresas</span>
+                </a>
+                
+                <a href="pesquisas.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                    </svg>
+                    <span>Pesquisas</span>
+                </a>
+                
+                <a href="resultados.html" class="menu-item active">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                    </svg>
+                    <span>Resultados</span>
+                </a>
+                
+                <a href="analise-qualitativa.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    </svg>
+                    <span>Análise Qualitativa</span>
+                </a>
+                
+                <a href="comparativo-anual.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/>
+                    </svg>
+                    <span>Comparativo Anual</span>
+                </a>
+                
+                <div class="menu-divider"></div>
+                
+                <a href="#" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                    </svg>
+                    <span>Configurações</span>
+                </a>
+                
+                <a href="login.html" class="menu-item">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                    </svg>
+                    <span>Sair</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <header class="header">
+                <h1>Resultados</h1>
+                <div class="header-actions">
+                    <div class="user-info">
+                        <div class="user-details">
+                            <div class="user-name">Diego Silva</div>
+                            <span class="user-badge">Admin</span>
+                        </div>
+                        <div class="user-avatar">DS</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- FILTERS -->
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label>Empresa</label>
+                    <select class="filter-select" id="filterEmpresa" onchange="updateResults()">
+                        <option value="all">Todas as Empresas</option>
+                        <option selected>Klabin</option>
+                        <option>Empresa A</option>
+                        <option>Empresa B</option>
+                        <option>Empresa C</option>
+                        <option>Empresa X</option>
+                        <option>Empresa Y</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Pesquisa</label>
+                    <select class="filter-select" id="filterPesquisa" onchange="updateResults()">
+                        <option>Índice VibroHumaniza 2026</option>
+                        <option>Risco Psicossocial Q1</option>
+                        <option>Clima Organizacional 2025</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Período</label>
+                    <select class="filter-select">
+                        <option>Jan-Fev 2026</option>
+                        <option>2025 Completo</option>
+                        <option>Últimos 12 meses</option>
+                    </select>
+                </div>
+                <button class="btn-export" onclick="exportResults()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2z"/>
+                    </svg>
+                    Exportar Relatório
+                </button>
+            </div>
+
+            <!-- STATS CARDS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Índice VibroHumaniza</div>
+                    <div class="stat-value">82/100</div>
+                    <div class="stat-trend up">
+                        ↗ +5 pontos vs. período anterior
+                    </div>
+                </div>
+                
+                <div class="stat-card success">
+                    <div class="stat-label">Respostas Recebidas</div>
+                    <div class="stat-value">2.847</div>
+                    <div class="stat-trend up">
+                        ↗ Taxa de resposta: 94.2%
+                    </div>
+                </div>
+                
+                <div class="stat-card warning">
+                    <div class="stat-label">Áreas de Atenção</div>
+                    <div class="stat-value">3</div>
+                    <div class="stat-trend">
+                        Requerem intervenção prioritária
+                    </div>
+                </div>
+                
+                <div class="stat-card danger">
+                    <div class="stat-label">Pontos Críticos</div>
+                    <div class="stat-value">1</div>
+                    <div class="stat-trend down">
+                        ↘ -2 vs. período anterior
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Evolução do Índice</div>
+                            <div class="chart-subtitle">Últimos 6 meses</div>
+                        </div>
+                    </div>
+                    <canvas id="evolutionChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Distribuição por Categoria</div>
+                            <div class="chart-subtitle">Classificação das respostas</div>
+                        </div>
+                    </div>
+                    <canvas id="distributionChart"></canvas>
+                </div>
+
+                <div class="chart-card full-width">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Dimensões do VibroHumaniza</div>
+                            <div class="chart-subtitle">Análise por dimensão avaliada</div>
+                        </div>
+                    </div>
+                    <canvas id="dimensionsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-container">
+                <div class="table-header">
+                    <div class="table-title">Resultados por Departamento</div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Departamento</th>
+                            <th>Respostas</th>
+                            <th>Índice</th>
+                            <th>Progresso</th>
+                            <th>Classificação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Produção</strong></td>
+                            <td>847</td>
+                            <td><strong style="color: #22C55E;">85/100</strong></td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar ideal" style="width: 85%"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge ideal">Ideal</span></td>
+                            <td><button class="btn-view" onclick="viewDetails('Produção')">Ver Detalhes</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Administração</strong></td>
+                            <td>234</td>
+                            <td><strong style="color: #22C55E;">82/100</strong></td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar ideal" style="width: 82%"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge ideal">Ideal</span></td>
+                            <td><button class="btn-view" onclick="viewDetails('Administração')">Ver Detalhes</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Logística</strong></td>
+                            <td>456</td>
+                            <td><strong style="color: #3B82F6;">76/100</strong></td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar satisfatorio" style="width: 76%"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge satisfatorio">Satisfatório</span></td>
+                            <td><button class="btn-view" onclick="viewDetails('Logística')">Ver Detalhes</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Manutenção</strong></td>
+                            <td>523</td>
+                            <td><strong style="color: #F59E0B;">68/100</strong></td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar atencao" style="width: 68%"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge atencao">Atenção</span></td>
+                            <td><button class="btn-view" onclick="viewDetails('Manutenção')">Ver Detalhes</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Segurança</strong></td>
+                            <td>312</td>
+                            <td><strong style="color: #F59E0B;">64/100</strong></td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar atencao" style="width: 64%"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge atencao">Atenção</span></td>
+                            <td><button class="btn-view" onclick="viewDetails('Segurança')">Ver Detalhes</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Qualidade</strong></td>
+                            <td>189</td>
+                            <td><strong style="color: #3B82F6;">72/100</strong></td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar satisfatorio" style="width: 72%"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge satisfatorio">Satisfatório</span></td>
+                            <td><button class="btn-view" onclick="viewDetails('Qualidade')">Ver Detalhes</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Recursos Humanos</strong></td>
+                            <td>286</td>
+                            <td><strong style="color: #22C55E;">88/100</strong></td>
+                            <td>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar ideal" style="width: 88%"></div>
+                                </div>
+                            </td>
+                            <td><span class="badge ideal">Ideal</span></td>
+                            <td><button class="btn-view" onclick="viewDetails('Recursos Humanos')">Ver Detalhes</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // EVOLUTION CHART
+        const ctxEvolution = document.getElementById('evolutionChart').getContext('2d');
+        new Chart(ctxEvolution, {
+            type: 'line',
+            data: {
+                labels: ['Ago 2025', 'Set 2025', 'Out 2025', 'Nov 2025', 'Dez 2025', 'Jan 2026'],
+                datasets: [{
+                    label: 'Índice VibroHumaniza',
+                    data: [72, 74, 76, 78, 79, 82],
+                    borderColor: '#5A5BD6',
+                    backgroundColor: 'rgba(90, 91, 214, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }, {
+                    label: 'Meta',
+                    data: [80, 80, 80, 80, 80, 80],
+                    borderColor: '#EF4444',
+                    borderDash: [5, 5],
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 2,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 60,
+                        max: 100
+                    }
+                }
+            }
+        });
+
+        // DISTRIBUTION CHART
+        const ctxDistribution = document.getElementById('distributionChart').getContext('2d');
+        new Chart(ctxDistribution, {
+            type: 'doughnut',
+            data: {
+                labels: ['Ideal', 'Satisfatório', 'Atenção', 'Crítico'],
+                datasets: [{
+                    data: [42, 35, 18, 5],
+                    backgroundColor: ['#22C55E', '#3B82F6', '#F59E0B', '#EF4444']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 2,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // DIMENSIONS CHART
+        const ctxDimensions = document.getElementById('dimensionsChart').getContext('2d');
+        new Chart(ctxDimensions, {
+            type: 'bar',
+            data: {
+                labels: ['Segurança Física', 'Ergonomia', 'Saúde Mental', 'Clima Organizacional', 'Liderança', 'Comunicação', 'Autonomia', 'Reconhecimento'],
+                datasets: [{
+                    label: 'Pontuação',
+                    data: [85, 82, 75, 88, 79, 81, 76, 84],
+                    backgroundColor: function(context) {
+                        const value = context.parsed.y;
+                        if (value >= 80) return '#22C55E';
+                        if (value >= 70) return '#3B82F6';
+                        if (value >= 60) return '#F59E0B';
+                        return '#EF4444';
+                    }
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 3,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 0,
+                        max: 100
+                    }
+                }
+            }
+        });
+
+        function updateResults() {
+            alert('Atualizando resultados com os filtros selecionados...');
+            // Aqui você faria uma requisição para atualizar os dados
+        }
+
+        function exportResults() {
+            alert('Exportando relatório em PDF...\n\nEmpresa: Klabin\nPesquisa: Índice VibroHumaniza 2026\nPeríodo: Jan-Fev 2026');
+            // Aqui você geraria o PDF com os resultados
+        }
+
+        function viewDetails(departamento) {
+            alert(`Abrindo análise detalhada do departamento: ${departamento}\n\n(Esta funcionalidade mostrará:\n- Respostas individuais\n- Comentários abertos\n- Tendências\n- Recomendações)`);
+        }
+    </script>
+</body>
+</html>
